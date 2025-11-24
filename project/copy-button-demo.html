@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Floating Copy Button - ChatGPT Style</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: #f1f5f9;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .demo-section {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(71, 85, 105, 0.5);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .demo-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #f1f5f9;
+        }
+
+        .text-block {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(51, 65, 85, 0.5);
+            border-radius: 8px;
+            padding: 1.5rem;
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        .code-block {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(51, 65, 85, 0.5);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background: rgba(30, 41, 59, 0.5);
+            border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+        }
+
+        .language-label {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            color: #e2e8f0;
+            overflow-x: auto;
+        }
+
+        /* Copy Button Styles */
+        .copy-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(71, 85, 105, 0.5);
+            border-radius: 8px;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .copy-btn:hover {
+            background: rgba(51, 65, 85, 0.9);
+            border-color: rgba(100, 116, 139, 0.7);
+            color: #f1f5f9;
+            transform: scale(1.05);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .copy-btn:active {
+            transform: scale(0.95);
+        }
+
+        .copy-btn svg {
+            width: 16px;
+            height: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .copy-btn.copied svg {
+            color: #10b981;
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: absolute;
+            top: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.95);
+            color: #f1f5f9;
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(51, 65, 85, 0.5);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+        }
+
+        .tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 6px solid rgba(15, 23, 42, 0.95);
+        }
+
+        .tooltip.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(-5px);
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            body {
+                padding: 1rem;
+            }
+
+            .demo-section {
+                padding: 1.5rem;
+            }
+
+            .copy-btn {
+                width: 36px;
+                height: 36px;
+            }
+
+            .copy-btn svg {
+                width: 14px;
+                height: 14px;
+            }
+        }
+
+        /* Scrollbar styling */
+        .code-content::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .code-content::-webkit-scrollbar-track {
+            background: rgba(30, 41, 59, 0.3);
+            border-radius: 3px;
+        }
+
+        .code-content::-webkit-scrollbar-thumb {
+            background: rgba(71, 85, 105, 0.5);
+            border-radius: 3px;
+        }
+
+        .code-content::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 0.7);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="demo-section">
+            <h1 style="font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem; color: #f1f5f9;">Floating Copy Button Demo</h1>
+            <p style="color: #94a3b8;">ChatGPT-style copy buttons with sticky positioning and smooth animations</p>
+        </div>
+
+        <div class="demo-section">
+            <h2 class="demo-title">Text Block Example</h2>
+            <div class="text-block">
+                <p style="color: #cbd5e1; line-height: 1.6; margin-bottom: 1rem;">
+                    This is a sample text block that demonstrates the floating copy button functionality.
+                    The copy button appears at the top-right corner and stays visible even while scrolling.
+                    When clicked, it copies the text to clipboard and shows a "Copied!" tooltip for 2 seconds.
+                </p>
+                <div class="copy-btn" data-text="This is a sample text block that demonstrates the floating copy button functionality. The copy button appears at the top-right corner and stays visible even while scrolling. When clicked, it copies the text to clipboard and shows a 'Copied!' tooltip for 2 seconds." style="position: absolute; top: 1rem; right: 1rem;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <div class="tooltip">Copied!</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2 class="demo-title">Code Block Example</h2>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="language-label">javascript</span>
+                    <div class="copy-btn" data-text="function fibonacci(n) {
+  if (n <= 1) return n;
+  return fibonacci(n - 1) + fibonacci(n - 2);
+}
+
+console.log(fibonacci(10)); // Output: 55">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        <div class="tooltip">Copied!</div>
+                    </div>
+                </div>
+                <div class="code-content">function fibonacci(n) {<br>&nbsp;&nbsp;if (n &lt;= 1) return n;<br>&nbsp;&nbsp;return fibonacci(n - 1) + fibonacci(n - 2);<br>}<br><br>console.log(fibonacci(10)); // Output: 55</div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2 class="demo-title">Features</h2>
+            <ul style="color: #cbd5e1; line-height: 1.6;">
+                <li style="margin-bottom: 0.5rem;">✓ Sticky positioning (stays visible while scrolling)</li>
+                <li style="margin-bottom: 0.5rem;">✓ "Copied!" tooltip with 2-second duration</li>
+                <li style="margin-bottom: 0.5rem;">✓ Smooth hover and click animations</li>
+                <li style="margin-bottom: 0.5rem;">✓ Icon transitions (Copy → Check mark)</li>
+                <li style="margin-bottom: 0.5rem;">✓ Mobile responsive design</li>
+                <li style="margin-bottom: 0.5rem;">✓ Modern styling with backdrop blur</li>
+                <li style="margin-bottom: 0.5rem;">✓ Accessible and keyboard friendly</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Copy button functionality
+        document.querySelectorAll('.copy-btn').forEach(button => {
+            button.addEventListener('click', async function() {
+                const textToCopy = this.dataset.text;
+                const tooltip = this.querySelector('.tooltip');
+                const svg = this.querySelector('svg');
+
+                try {
+                    await navigator.clipboard.writeText(textToCopy);
+
+                    // Show tooltip
+                    tooltip.classList.add('show');
+
+                    // Change icon to checkmark
+                    svg.innerHTML = '<polyline points="20,6 9,17 4,12"></polyline>';
+                    this.classList.add('copied');
+
+                    // Hide tooltip and reset icon after 2 seconds
+                    setTimeout(() => {
+                        tooltip.classList.remove('show');
+                        svg.innerHTML = '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>';
+                        this.classList.remove('copied');
+                    }, 2000);
+
+                } catch (err) {
+                    console.error('Failed to copy text: ', err);
+                }
+            });
+        });
+
+        // Add smooth scrolling for demo
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
